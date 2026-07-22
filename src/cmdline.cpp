@@ -123,7 +123,9 @@ std::optional<CmdlineArgs> parseArgs(int argc, char* argv[])
             }
             break;
         case 'e':
-            if (std::string_view(optarg).find('=', 1) == std::string_view::npos) {
+            if (const auto eqIt = std::string_view(optarg).find('=');
+                eqIt == std::string_view::npos || eqIt == 0)
+            {
                 printErr("-e/--env argument must be of the form VAR=VALUE");
                 return {};
             }
