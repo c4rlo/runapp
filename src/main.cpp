@@ -6,7 +6,6 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstdlib>
-#include <cstring>
 #include <exception>
 #include <filesystem>
 #include <format>
@@ -244,32 +243,46 @@ DBusMessage buildStartRequest(DBus& bus, const char* unitName, const char* descr
 
 std::string buildUnitName(const std::string& appName, const CmdlineArgs& args)
 {
-    // https://systemd.io/DESKTOP_ENVIRONMENTS/#xdg-standardization-for-applications
-    // states recommendations that we follow here.
-
-    std::string unitPrefix = "app-";
-    if (const char* xdgCurrDesktop = std::getenv("XDG_CURRENT_DESKTOP")) {
-        unitPrefix.append(xdgCurrDesktop, std::strcspn(xdgCurrDesktop, ":"));
-        unitPrefix += '-';
-    }
-    unitPrefix += appName;
-
-    // https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#Description says:
-    //   The "unit name prefix" must consist of one or more valid characters
-    //   (ASCII letters, digits, ":", "-", "_", ".", and "\").
-    const auto isInvalidChar = [](char c) {
-        return !(('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || ('0' <= c && c <= '9')
-                 || std::strchr(":-_.\\", c) != nullptr);
-    };
-    std::ranges::replace_if(unitPrefix, isInvalidChar, '_');
+    // https://systemd.io/DESKTOP_ENVIRONMENTS/#xdg-unit-naming-convention-for-apps
+    // states conventions that we follow here.
 
     // https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#Description says:
     //   The total length of the unit name including the suffix must not exceed 255 characters.
-    // We are about to append a random string and a suffix (".service" or ".scope"),
-    // so account for that.
-    const std::size_t maxPrefixLen = 220;
-    if (unitPrefix.size() > maxPrefixLen) {
-        unitPrefix.resize(maxPrefixLen);
+    // Account for the random separator, the 16 hex digits and the unit suffix.
+    const std::string_view unitSuffix = args.isScope ? ".scope" : ".service";
+    const std::size_t maxPrefixLen = 255 - 1 - 16 - unitSuffix.size();
+
+    std::string unitPrefix = "app-";
+
+    // Optimistically assume that every app-name byte can be copied as-is.
+    unitPrefix.reserve(std::min(unitPrefix.size() + appName.size(), maxPrefixLen));
+
+    // The legal characters and escaping mechanism are specified at:
+    // https://www.freedesktop.org/software/systemd/man/latest/systemd.unit#String%20Escaping%20for%20Inclusion%20in%20Unit%20Names
+
+    constexpr std::string_view hexDigits = "0123456789abcdef";
+    bool isFirstChar = true;
+    for (const unsigned char c : appName) {
+        // systemd requires an otherwise-safe '.' to be escaped at the start of a string.
+        const bool isSafe =
+                ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || ('0' <= c && c <= '9')
+                || c == '_' || c == ':'
+                || (c == '.' && !isFirstChar);
+        const std::size_t encodedLen = isSafe ? 1 : 4;
+        if (unitPrefix.size() + encodedLen > maxPrefixLen) {
+            break;
+        }
+
+        if (isSafe) {
+            unitPrefix += static_cast<char>(c);
+        }
+        else {
+            unitPrefix.reserve(unitPrefix.size() + encodedLen);
+            unitPrefix += "\\x";
+            unitPrefix += hexDigits[c >> 4];
+            unitPrefix += hexDigits[c & 0x0f];
+        }
+        isFirstChar = false;
     }
 
     std::uint64_t randU64;
@@ -277,12 +290,8 @@ std::string buildUnitName(const std::string& appName, const CmdlineArgs& args)
         throwSystemError("get random bytes", errno);
     }
 
-    if (args.isScope) {
-        return std::format("{}-{:016x}.scope", unitPrefix, randU64);
-    }
-    else {
-        return std::format("{}@{:016x}.service", unitPrefix, randU64);
-    }
+    const char randomSeparator = args.isScope ? '-' : '@';
+    return std::format("{}{}{:016x}{}", unitPrefix, randomSeparator, randU64, unitSuffix);
 }
 
 
