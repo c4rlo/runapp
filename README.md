@@ -123,7 +123,7 @@ Tell your file manager to open a selected file in an application via runapp.
   that run applications via `runapp`, then use them in your
   [`[open]`](https://yazi-rs.github.io/docs/configuration/yazi#open) configuration.
 - [LF](https://github.com/gokcehan/lf): Define [`cmd open`](https://github.com/gokcehan/lf/blob/master/doc.md#opening-files)
-  to something that launches the application via `runapp`.
+  as something that launches the application via `runapp`.
 - [Ranger](https://ranger.fm/): [Configure rifle](https://github.com/ranger/ranger/blob/master/ranger/config/rifle.conf)
   to run each application via `runapp`.
 - [Vifm](https://vifm.info/): Use the [`:filetype`](https://vifm.info/docs/vifm-app.txt#vifm-%3Afiletype) setting.
