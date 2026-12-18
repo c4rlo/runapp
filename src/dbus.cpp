@@ -141,7 +141,7 @@ void DBus::setException(std::exception_ptr e)
 
 int DBus::handleMessage(sd_bus_message* m, void* userdata, sd_bus_error* retError)
 {
-    auto* h = static_cast<DBusHandler::Impl*>(userdata);
+    const auto* h = static_cast<const DBusHandler::Impl*>(userdata);
     return h->d_bus->handleMessageImpl(m, h->d_handler, retError);
 }
 

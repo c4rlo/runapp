@@ -281,8 +281,9 @@ std::string buildUnitName(const std::string& appName, const CmdlineArgs& args)
         else {
             unitPrefix.reserve(unitPrefix.size() + encodedLen);
             unitPrefix += "\\x";
-            unitPrefix += hexDigits[c >> 4];
-            unitPrefix += hexDigits[c & 0x0f];
+            const unsigned int byte = c;
+            unitPrefix += hexDigits[byte >> 4U];
+            unitPrefix += hexDigits[byte & 0x0fU];
         }
         isFirstChar = false;
     }
@@ -308,7 +309,7 @@ void startUnit(const char* unitName, const char* description, const CmdlineArgs&
 
     std::string jobPath, jobResult;
 
-    auto onJobRemoved = bus.createHandler([&jobPath, &jobResult](DBusMessage& msg) {
+    const auto onJobRemoved = bus.createHandler([&jobPath, &jobResult](DBusMessage& msg) {
         const char *sigPath{}, *sigResult{};
         msg.read("uoss", nullptr, &sigPath, nullptr, &sigResult);
         if (jobPath == sigPath) {
@@ -320,7 +321,7 @@ void startUnit(const char* unitName, const char* description, const CmdlineArgs&
                          "org.freedesktop.systemd1.Manager", "JobRemoved",
                          onJobRemoved);
 
-    auto onDisconnected = bus.createHandler([&jobResult](DBusMessage&) {
+    const auto onDisconnected = bus.createHandler([&jobResult](DBusMessage&) {
         if (jobResult.empty()) {
             jobResult = "disconnected";
         }
@@ -336,7 +337,7 @@ void startUnit(const char* unitName, const char* description, const CmdlineArgs&
         verbosePrintln("Launching {}: {}.", description, args.args);
     }
 
-    auto onStartResponse = bus.createHandler([&jobPath](DBusMessage& resp) {
+    const auto onStartResponse = bus.createHandler([&jobPath](DBusMessage& resp) {
         const char *path{};
         resp.read("o", &path);
         jobPath = path;
@@ -397,7 +398,7 @@ try {
     req.append("i", 0);  // 0 means never expire
 
     bool done = false;
-    auto onResponse = bus.createHandler([&done](DBusMessage&) { done = true; });
+    const auto onResponse = bus.createHandler([&done](DBusMessage&) { done = true; });
     bus.callAsync(req, onResponse);
     bus.driveUntil([&] { return done; });
 }
