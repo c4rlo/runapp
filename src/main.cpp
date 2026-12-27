@@ -331,10 +331,10 @@ void startUnit(const char* unitName, const char* description, const CmdlineArgs&
         "Disconnected", onDisconnected);
 
     if (args.isScope) {
-        verbosePrintln("Starting {}; will execute: {}.", description, args.args);
+        verbosePrintln("Starting {} as {}; will execute: {}.", description, unitName, args.args);
     }
     else {
-        verbosePrintln("Launching {}: {}.", description, args.args);
+        verbosePrintln("Launching {} as {}: {}.", description, unitName, args.args);
     }
 
     const auto onStartResponse = bus.createHandler([&jobPath](DBusMessage& resp) {
