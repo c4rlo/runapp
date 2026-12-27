@@ -237,7 +237,7 @@ DBusMessage buildStartRequest(DBus& bus, const char* unitName, const char* descr
     req.closeContainer();
     // End 'properties' arg
 
-    req.append("a(sa(sv))", nullptr); // 'aux' arg is unused
+    req.append("a(sa(sv))", 0); // 'aux' arg is unused
 
     return req;
 }
@@ -264,7 +264,7 @@ std::string buildUnitName(const std::string& appName, const CmdlineArgs& args)
 
     constexpr std::string_view hexDigits = "0123456789abcdef";
     bool isFirstChar = true;
-    for (const unsigned char c : appName) {
+    for (const char c : appName) {
         // systemd requires an otherwise-safe '.' to be escaped at the start of a string.
         const bool isSafe =
                 ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || ('0' <= c && c <= '9')
@@ -281,7 +281,7 @@ std::string buildUnitName(const std::string& appName, const CmdlineArgs& args)
         else {
             unitPrefix.reserve(unitPrefix.size() + encodedLen);
             unitPrefix += "\\x";
-            const unsigned int byte = c;
+            const auto byte = static_cast<unsigned char>(c);
             unitPrefix += hexDigits[byte >> 4U];
             unitPrefix += hexDigits[byte & 0x0fU];
         }
