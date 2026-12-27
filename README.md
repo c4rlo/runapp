@@ -47,12 +47,12 @@ Or if you want to inspect the systemd unit, the `-v`/`--verbose` option is usefu
 ```
 $ runapp -v zathura
 Resolved executable zathura to /usr/bin/zathura
-Launching app-sway-zathura@7c715bb4dcb4e28d.service: ["zathura"].
+Launching app-zathura@7c715bb4dcb4e28d.service: ["zathura"].
 Success.
 
-$ systemctl --user status app-sway-zathura@7c715bb4dcb4e28d.service 
-● app-sway-zathura@7c715bb4dcb4e28d.service - zathura
-     Loaded: loaded (/run/user/1000/systemd/transient/app-sway-zathura@7c715bb4dcb4e28d.service; transient)
+$ systemctl --user status app-zathura@7c715bb4dcb4e28d.service
+● app-zathura@7c715bb4dcb4e28d.service - zathura
+     Loaded: loaded (/run/user/1000/systemd/transient/app-zathura@7c715bb4dcb4e28d.service; transient)
   Transient: yes
      Active: active (running) since Sun 2025-10-12 19:46:49 UTC; 1min 27s ago
  Invocation: b39d29d98b684eed8e7a900fdb3fd86f
@@ -60,7 +60,7 @@ $ systemctl --user status app-sway-zathura@7c715bb4dcb4e28d.service
       Tasks: 8 (limit: 18644)
      Memory: 26.7M (peak: 32.7M)
         CPU: 334ms
-     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/app-graphical.slice/app-sway-zathura@7c715bb4dcb4e28d.service
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/app-zathura.slice/app-zathura@7c715bb4dcb4e28d.service
              └─49494 zathura
 
 Oct 12 19:46:49 localhost systemd[655]: Starting zathura...
@@ -68,7 +68,7 @@ Oct 12 19:46:49 localhost systemd[655]: Started zathura.
 Oct 12 19:46:49 localhost zathura[49494]: info: Opening plain database via sqlite backend.
 Oct 12 19:46:49 localhost zathura[49494]: info: No plain database available. Continuing with sqlite database.
 
-$ systemctl --user stop app-sway-zathura@7c715bb4dcb4e28d.service 
+$ systemctl --user stop app-zathura@7c715bb4dcb4e28d.service
 ```
 
 To see what else you can do, try `runapp --help`:
@@ -83,7 +83,7 @@ runapp [OPTIONS] COMMAND...
                    the default is to run it as a systemd service.
     -i SLICE, --slice=SLICE:
                    Assign the systemd unit to the given slice (name must include
-                   ".slice" suffix); the default is "app-graphical.slice".
+                   ".slice" suffix).
     -d DIR, --dir=DIR:
                    Run command in given working directory.
     -e VAR=VALUE, --env=VAR=VALUE:
@@ -158,7 +158,7 @@ unfortunately not sufficiently customizable to allow interposing `runapp`.
     - Working directory
     - Environment variables
     - `Description=` systemd property
-    - systemd slice (defaults to systemd-recommended `app-graphical.slice`)
+    - systemd slice
 - On error, show desktop notification (unless run from interactive terminal).
 
 ## Non-features

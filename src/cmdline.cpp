@@ -20,7 +20,7 @@ constexpr char UsageStr[] =
     "                   the default is to run it as a systemd service.\n"
     "    -i SLICE, --slice=SLICE:\n"
     "                   Assign the systemd unit to the given slice (name must include\n"
-    "                   \".slice\" suffix); the default is \"app-graphical.slice\".\n"
+    "                   \".slice\" suffix).\n"
     "    -d DIR, --dir=DIR:\n"
     "                   Run command in given working directory.\n"
     "    -e VAR=VALUE, --env=VAR=VALUE:\n"

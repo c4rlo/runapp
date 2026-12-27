@@ -146,14 +146,14 @@ DBusMessage buildStartRequest(DBus& bus, const char* unitName, const char* descr
     // equivalent to:
     //
     //   systemd-run --user --unit=${unitName} --description=${description}
-    //     --quiet --slice=${slice} --collect
+    //     --quiet [--slice=${slice}] --collect
     //     --scope
     //     -- ${argv[1:]}
     //
     // Otherwise, the call will correspond to:
     //
     //   systemd-run --user --unit=${unitName} --description=${description}
-    //     --quiet --slice=${slice} --collect
+    //     --quiet [--slice=${slice}] --collect
     //     --service-type=exec --property=ExitType=cgroup
     //     -- ${argv[1:]}
     //
@@ -172,7 +172,9 @@ DBusMessage buildStartRequest(DBus& bus, const char* unitName, const char* descr
     req.openContainer('a', "(sv)");  // array of struct { key:string, value:variant }
     req.append("(sv)", "Description", "s", description);
     req.append("(sv)", "CollectMode", "s", "inactive-or-failed");
-    req.append("(sv)", "Slice", "s", args.slice.value_or("app-graphical.slice"));
+    if (args.slice) {
+        req.append("(sv)", "Slice", "s", *args.slice);
+    }
 
     if (args.isScope) {
         const int pfd = pidfd_open(getpid(), 0);
